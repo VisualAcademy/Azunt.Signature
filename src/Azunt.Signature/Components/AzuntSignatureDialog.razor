@@ -1,0 +1,99 @@
+@namespace Azunt.Signature.Components
+@using Azunt.Signature
+@using Microsoft.AspNetCore.Components
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<dialog @ref="_dialog" class="azunt-signature-dialog" aria-label="@Title">
+    <h2 class="azunt-signature-title">@Title</h2>
+    <div class="azunt-signature-modes" role="group" aria-label="Signature input method">
+        <button type="button" data-signature-mode="draw" aria-pressed="true">Draw</button>
+        <button type="button" data-signature-mode="type" aria-pressed="false">Type</button>
+    </div>
+    <p data-signature-draw-hint class="azunt-signature-hint">Draw your signature with a mouse, touch, or pen.</p>
+    <label data-signature-type-panel class="azunt-signature-type-panel" hidden>
+        <span>Type your signature</span>
+        <input type="text" data-signature-text maxlength="80" class="azunt-signature-input" placeholder="Enter your name" autocomplete="off" spellcheck="false" />
+    </label>
+    <canvas width="500" height="130" aria-label="Signature drawing area"></canvas>
+    <p data-signature-error class="azunt-signature-error" role="status" aria-live="polite" hidden></p>
+    <div class="azunt-signature-actions">
+        <button type="button" class="azunt-signature-button" data-signature-action="clear">Clear</button>
+        <div class="azunt-signature-end-actions">
+            <button type="button" class="azunt-signature-button" data-signature-action="cancel">Cancel</button>
+            <button type="button" class="azunt-signature-button azunt-signature-primary" data-signature-action="insert" disabled>@InsertButtonText</button>
+        </div>
+    </div>
+</dialog>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Digital Signature";
+    [Parameter] public string InsertButtonText { get; set; } = "Insert Signature";
+
+    private ElementReference _dialog;
+    private IJSObjectReference? _module;
+    private bool _busy;
+    private bool _disposed;
+    private bool _cancelRequested;
+
+    /// <summary>Returns a transparent PNG data URL, or null on cancel, timeout or disposal.
+    /// Call after interactive rendering, on the Blazor renderer context.</summary>
+    public async Task<string?> CaptureAsync()
+    {
+        if (_disposed || _busy) return null;
+        _busy = true;
+        _cancelRequested = false;
+        try
+        {
+            if (_module is null)
+            {
+                var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Azunt.Signature/js/azunt-signature.js?v=0.1.0");
+                if (_disposed)
+                {
+                    await DisposeModuleAsync(module);
+                    return null;
+                }
+                _module = module;
+            }
+            if (_disposed || _cancelRequested) return null;
+            var data = await _module.InvokeAsync<string?>("captureSignature", TimeSpan.FromMinutes(5), _dialog);
+            if (_disposed || _cancelRequested || data is null) return null;
+            if (!SignatureImage.IsValid(data)) throw new InvalidOperationException("Invalid signature image data.");
+            return data;
+        }
+        catch (JSDisconnectedException) { return null; }
+        catch (OperationCanceledException) when (_disposed || _cancelRequested) { return null; }
+        finally { _busy = false; }
+    }
+
+    /// <summary>Closes an active capture without returning a signature.</summary>
+    public async Task CancelAsync()
+    {
+        _cancelRequested = true;
+        var module = _module;
+        if (module is null || !_busy) return;
+        try { await module.InvokeVoidAsync("cancelSignature", _dialog); }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+        catch (InvalidOperationException) { }
+        catch (OperationCanceledException) { }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        await CancelAsync();
+        var module = _module;
+        _module = null;
+        if (module is not null) await DisposeModuleAsync(module);
+    }
+
+    private static async ValueTask DisposeModuleAsync(IJSObjectReference module)
+    {
+        try { await module.DisposeAsync(); }
+        catch (JSDisconnectedException) { }
+        catch (OperationCanceledException) { }
+    }
+}

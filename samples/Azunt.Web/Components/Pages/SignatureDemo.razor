@@ -1,0 +1,88 @@
+@page "/"
+@page "/signature-demo"
+@rendermode InteractiveServer
+
+<PageTitle>Signature Demo — Azunt.Web</PageTitle>
+<main class="demo-shell">
+    <header class="demo-header">
+        <span>Azunt.Web</span><span class="demo-version">v0.1.0</span>
+    </header>
+    <h1>Azunt.Signature</h1>
+    <p class="demo-description">Capture a handwritten or typed signature and return a transparent PNG in a standalone Blazor dialog.</p>
+    <section class="demo-card" aria-label="Signature capture">
+        <h2>Digital Signature</h2>
+        <p>Choose Draw or Type in the signature dialog.</p>
+        <div class="demo-actions">
+            <button type="button" class="demo-primary" @onclick="SignAsync" disabled="@(!_ready || _busy)">Sign</button>
+            <button type="button" @onclick="Clear" disabled="@(_signature is null || _busy)">Clear</button>
+            @if (_signature is not null)
+            {
+                <a class="demo-button" href="@_signature" download="signature.png">Download PNG</a>
+            }
+        </div>
+        <div class="demo-preview">
+            @if (_signature is not null)
+            {
+                <img src="@_signature" alt="Captured signature" width="250" height="65" />
+            }
+            else
+            {
+                <span>No signature captured.</span>
+            }
+        </div>
+        <p role="status" class="demo-status">@_status</p>
+    </section>
+    <p class="demo-note">This demo captures a visual signature, not a cryptographic or identity-verified digital signature. It does not persist signatures.</p>
+</main>
+<AzuntSignatureDialog @ref="_dialog" />
+
+@code {
+    private AzuntSignatureDialog? _dialog;
+    private string? _signature;
+    private string _status = "Ready to capture a signature.";
+    private bool _busy;
+    private bool _ready;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private async Task SignAsync()
+    {
+        if (_busy || _dialog is null) return;
+        _busy = true;
+        try
+        {
+            var result = await _dialog.CaptureAsync();
+            if (result is not null)
+            {
+                _signature = result;
+                _status = "Signature captured successfully.";
+            }
+            else
+            {
+                _status = "Capture canceled or expired.";
+            }
+        }
+        catch (Microsoft.JSInterop.JSException)
+        {
+            _status = "Unable to open the signature dialog. Check the browser console and static assets.";
+        }
+        catch (InvalidOperationException)
+        {
+            _status = "The signature could not be validated.";
+        }
+        finally { _busy = false; }
+    }
+
+    private void Clear()
+    {
+        _signature = null;
+        _status = "Signature cleared.";
+    }
+}

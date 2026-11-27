@@ -1,0 +1,46 @@
+/* Standalone visual signature dialog. No Bootstrap dependency. */
+.azunt-signature-dialog {
+    box-sizing: border-box;
+    width: min(560px, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    border: 1px solid #cbd5e1;
+    border-radius: .5rem;
+    padding: 1.25rem;
+    color: #212529;
+    background: #fff;
+    box-shadow: 0 12px 42px rgba(0, 0, 0, .22);
+}
+.azunt-signature-dialog::backdrop { background: rgba(0, 0, 0, .45); }
+.azunt-signature-dialog canvas {
+    box-sizing: content-box;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 500 / 130;
+    outline: 1px solid #94a3b8;
+    border-radius: .25rem;
+    background: #fff;
+    touch-action: none;
+    cursor: crosshair;
+}
+.azunt-signature-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* Both input methods share the same transparent signature canvas. */
+.azunt-signature-dialog .azunt-signature-modes { display:flex; gap:.25rem; padding:.25rem; margin:.25rem 0 .85rem; border:1px solid #dce4ef; border-radius:8px; background:#f5f7fa; }
+.azunt-signature-dialog .azunt-signature-modes button { flex:1; padding:.45rem .7rem; border:1px solid transparent; border-radius:6px; background:transparent; color:#475569; font:inherit; cursor:pointer; }
+.azunt-signature-dialog .azunt-signature-modes button[aria-pressed="true"] { background:#fff; border-color:#c4d5eb; color:#234e90; font-weight:600; }
+.azunt-signature-dialog .azunt-signature-type-panel { display:flex; flex-direction:column; gap:.35rem; margin:0 0 .85rem; color:#475569; font-size:.875rem; }
+.azunt-signature-dialog [hidden] { display:none !important; }
+.azunt-signature-dialog canvas.azunt-signature-preview { cursor:default; touch-action:auto; }
+.azunt-signature-dialog button:focus-visible, .azunt-signature-dialog input:focus-visible { outline:2px solid #4079c3; outline-offset:2px; }
+
+.azunt-signature-dialog { font-family: system-ui, sans-serif; font-size: 1rem; margin: auto; max-width: none; }
+.azunt-signature-dialog .azunt-signature-title { font-size: 1.15rem; line-height: 1.4; margin: 0 0 .5rem; font-weight: 600; }
+.azunt-signature-dialog .azunt-signature-hint { color: #64748b; font-size: .875rem; margin: 0 0 .5rem; }
+.azunt-signature-dialog .azunt-signature-input { box-sizing: border-box; width: 100%; border: 1px solid #cbd5e1; border-radius: 5px; padding: .5rem .65rem; font: inherit; color: #243447; background: white; }
+.azunt-signature-dialog .azunt-signature-error { color: #b42318; font-size: .875rem; margin: .5rem 0 0; }
+.azunt-signature-dialog .azunt-signature-actions { margin-top: 1rem; }
+.azunt-signature-dialog .azunt-signature-end-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-left: auto; }
+.azunt-signature-dialog .azunt-signature-button { border: 1px solid #94a3b8; border-radius: 5px; padding: .5rem .8rem; font: inherit; font-size: .875rem; background: white; color: #475569; cursor: pointer; }
+.azunt-signature-dialog .azunt-signature-primary { background: #315fa7; border-color: #315fa7; color: white; }
+.azunt-signature-dialog .azunt-signature-button:disabled { opacity: .55; cursor: not-allowed; }

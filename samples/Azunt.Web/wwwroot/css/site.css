@@ -1,0 +1,16 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f5f7fa; color: #243447; font: 15px/1.55 system-ui, sans-serif; }
+.demo-shell { max-width: 800px; padding: 32px 20px; margin: 0 auto; }
+.demo-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #d8e1eb; padding-bottom: 14px; color: #516274; font-weight: 600; }
+.demo-version { font-size: .8rem; font-weight: 400; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); margin: 28px 0 6px; line-height: 1.2; }
+.demo-description, .demo-note, .demo-status { color: #586a7d; }
+.demo-card { background: white; border: 1px solid #d8e1eb; border-radius: 10px; padding: 24px; margin: 24px 0; }
+.demo-card h2 { font-size: 1.2rem; margin: 0; }
+.demo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.demo-actions button, .demo-button { font: inherit; padding: 8px 14px; border: 1px solid #a9b8c9; border-radius: 6px; background: white; color: #34465c; text-decoration: none; cursor: pointer; }
+.demo-actions .demo-primary { background: #315fa7; color: white; border-color: #315fa7; }
+.demo-actions button:disabled { opacity: .5; cursor: default; }
+.demo-preview { min-height: 100px; display: flex; align-items: center; justify-content: center; border: 1px dashed #a9b8c9; border-radius: 6px; padding: 10px; background: #fff; color: #64748b; }
+.demo-preview img { max-width: 100%; height: auto; }
+.demo-status, .demo-note { font-size: .875rem; }
