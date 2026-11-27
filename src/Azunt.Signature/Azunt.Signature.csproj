@@ -7,15 +7,21 @@
     <PackageId>Azunt.Signature</PackageId>
     <Version>0.1.0</Version>
     <IsPackable>true</IsPackable>
-    <Description>Standalone Blazor dialog for drawing or typing a visual signature and returning a PNG image.</Description>
+    <Description>A lightweight Blazor signature capture library with handwritten and typed signature support and transparent PNG generation.</Description>
     <Authors>Azunt</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageTags>signature;signature-pad;signature-capture;blazor;aspnetcore;canvas</PackageTags>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <Copyright>Copyright (c) 2026 Park YongJune</Copyright>
+    <PackageTags>azunt;signature;signature-pad;signature-capture;blazor;aspnetcore;canvas;razor</PackageTags>
+    <PackageProjectUrl>https://github.com/VisualAcademy/Azunt.Signature</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/VisualAcademy/Azunt.Signature</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReleaseNotes>Initial release with handwritten and typed signature capture, transparent PNG generation, and a standalone Blazor signature dialog.</PackageReleaseNotes>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <None Include="../../README.md" Pack="true" PackagePath="/" Link="README.md" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" Link="LICENSE" />
   </ItemGroup>
 </Project>
